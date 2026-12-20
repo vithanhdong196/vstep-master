@@ -68,18 +68,20 @@ window.VstepStore = (function () {
     state.feedUrl = "https://raw.githubusercontent.com/vithanhdong196/vstep-master/main/feed.json";
   }
   // Always display the latest packaged binary version
-  state.settings.appVersion = "4.4.0";
+  state.settings.appVersion = "4.5.0";
   if (!state.studyProgress) {
     state.studyProgress = { doneVideos: [], doneChecklist: [] };
   }
 
-  // Auto-merge the 400-item pack (v3.0.0 - 100 per skill) if not applied yet
+  // Auto-merge the 400-item pack (v3.0.0) & 49 classic Drive key topics (v4.5.0)
   (function autoApplyLatestPack() {
     const packs = window.VSTEP_UPDATE_PACKS || [];
-    const latest = packs.find(p => p.version === "3.0.0");
-    if (latest && !state.appliedPackVersions.includes(latest.version)) {
-      mergePack(latest.items, latest.version, latest.changelog);
-    }
+    ["3.0.0", "4.5.0"].forEach(ver => {
+      const p = packs.find(x => x.version === ver);
+      if (p && !state.appliedPackVersions.includes(p.version)) {
+        mergePack(p.items, p.version, p.changelog);
+      }
+    });
   })();
 
   function load() {
