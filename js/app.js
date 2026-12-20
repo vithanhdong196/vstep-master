@@ -376,6 +376,46 @@
             </div>
           </div>
         </div>
+
+        ${data.a2Foundations ? `
+          <div class="grid grid-2 mt-3">
+            <div class="card">
+              <h3 class="card-title">📖 Ngữ pháp nền A2 bắt buộc (trước khi vào B1)</h3>
+              <div class="list-stack">
+                ${data.a2Foundations.grammar.map(g => `
+                  <div style="padding:9px 11px;background:var(--bg-subtle);border-radius:8px;font-size:13px">
+                    <strong>${esc(g.rule)}</strong>
+                    <div class="text-muted mt-1"><em>VD: ${esc(g.example)}</em></div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">💡 Mẹo chuyển tiếp A2 → B1</h3>
+              <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.75">
+                ${data.a2Foundations.tips.map(t => `<li>${esc(t)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+
+          <div class="card mt-3">
+            <h3 class="card-title">🗂️ Từ vựng nền tảng A2 cốt lõi (chạm để nghe phát âm)</h3>
+            <div class="grid grid-3">
+              ${data.a2Foundations.vocab.map(grp => `
+                <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:11px">
+                  <strong style="font-size:13px">${esc(grp.theme)}</strong>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                    ${grp.items.map(([w, vi]) => `
+                      <button type="button" class="example-chip" data-speak-word="${esc(w)}" title="${esc(vi)}" style="font-size:12px;padding:4px 9px">
+                        <strong>${esc(w)}</strong> <span class="text-muted">· ${esc(vi)}</span> 🔊
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
       `;
     } else {
       const lv = data.levels[studyTab];
@@ -388,6 +428,7 @@
               <span class="badge ${lv.badgeClass}">${esc(lv.badge)}</span>
               <h2 style="margin:6px 0 4px;font-size:20px">Lộ trình ôn tập VSTEP ${esc(studyTab)}</h2>
               <p class="text-muted" style="margin:0;font-size:13.5px">${esc(lv.goal)}</p>
+              ${lv.resources ? `<div class="text-muted mt-1" style="font-size:12.5px">📚 <strong>${esc(lv.resources)}</strong></div>` : ""}
             </div>
             <button class="btn btn-primary" id="btnPracticeLevel">🚀 Luyện đề ưu tiên ${esc(studyTab)}</button>
           </div>
@@ -398,26 +439,42 @@
           <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
         </div>
 
-        <div class="grid grid-2">
-          <div class="card">
-            <h3 class="card-title">Trọng tâm 4 kỹ năng (${esc(studyTab)})</h3>
-            <div class="list-stack">
-              ${lv.skills.map(s => `
-                <label class="study-check-item">
-                  <input type="checkbox" data-study-check="${esc(s.key)}" ${checkSet.has(s.key) ? "checked" : ""} />
+        <div class="card mb-3">
+          <h3 class="card-title">Trọng tâm & Mẹo vượt qua TỪNG kỹ năng (${esc(studyTab)})</h3>
+          <div class="grid grid-2">
+            ${lv.skills.map(s => `
+              <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:12px">
+                <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer">
+                  <input type="checkbox" data-study-check="${esc(s.key)}" ${checkSet.has(s.key) ? "checked" : ""} style="margin-top:4px;flex-shrink:0" />
                   <div>
-                    <strong>${skillIcon(s.skill.toLowerCase())} ${esc(s.skill)}:</strong>
+                    <strong style="font-size:14.5px">${skillIcon(s.skill.toLowerCase())} ${esc(s.skill)}</strong>
                     <div class="text-muted" style="font-size:13px;margin-top:2px">${esc(s.text)}</div>
                   </div>
                 </label>
-              `).join("")}
+                ${Array.isArray(s.tips) ? `<ul style="margin:8px 0 0;padding-left:20px;font-size:12.5px;line-height:1.6">${s.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="grid grid-2 mb-3">
+          <div class="card">
+            <h3 class="card-title">📖 Ngữ pháp cốt lõi & Ví dụ (${esc(studyTab)})</h3>
+            <div class="list-stack">
+              ${lv.grammar.map(g => typeof g === "string"
+                ? `<div style="padding:8px 10px;background:var(--bg-subtle);border-radius:8px;font-size:13.5px">• ${esc(g)}</div>`
+                : `<div style="padding:9px 11px;background:var(--bg-subtle);border-radius:8px;font-size:13px">
+                    <strong>${esc(g.rule)}</strong>
+                    <div class="text-muted mt-1"><em>VD: ${esc(g.example)}</em></div>
+                  </div>`
+              ).join("")}
             </div>
           </div>
 
           <div class="card">
-            <h3 class="card-title">Kiến thức ngữ pháp & từ vựng cốt lõi (${esc(studyTab)})</h3>
-            <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.85">
-              ${lv.grammar.map(g => `<li>${esc(g)}</li>`).join("")}
+            <h3 class="card-title">💡 Lưu ý vàng đạt chuẩn ${esc(studyTab)}</h3>
+            <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.75">
+              ${(lv.generalTips || []).map(t => `<li>${esc(t)}</li>`).join("")}
             </ul>
             <div class="mt-3" style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn btn-primary-soft btn-sm" id="btnGoSingleLevel">🎯 Luyện bài lẻ trình độ ${esc(studyTab)}</button>
@@ -425,6 +482,26 @@
             </div>
           </div>
         </div>
+
+        ${Array.isArray(lv.vocab) ? `
+          <div class="card">
+            <h3 class="card-title">🗂️ Từ vựng & Collocations trọng tâm (${esc(studyTab)} — chạm để nghe phát âm)</h3>
+            <div class="grid grid-3">
+              ${lv.vocab.map(grp => `
+                <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:11px">
+                  <strong style="font-size:13px">${esc(grp.theme)}</strong>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                    ${grp.items.map(([w, vi]) => `
+                      <button type="button" class="example-chip" data-speak-word="${esc(w)}" title="${esc(vi)}" style="font-size:12px;padding:4px 9px">
+                        <strong>${esc(w)}</strong> <span class="text-muted">· ${esc(vi)}</span> 🔊
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
       `;
     }
 

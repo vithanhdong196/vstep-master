@@ -68,7 +68,7 @@ window.VstepStore = (function () {
     state.feedUrl = "https://raw.githubusercontent.com/vithanhdong196/vstep-master/main/feed.json";
   }
   // Always display the latest packaged binary version
-  state.settings.appVersion = "4.3.1";
+  state.settings.appVersion = "4.4.0";
   if (!state.studyProgress) {
     state.studyProgress = { doneVideos: [], doneChecklist: [] };
   }

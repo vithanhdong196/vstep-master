@@ -186,42 +186,140 @@ window.VSTEP_STUDY_DATA = {
       examples: [["now", "/naʊ/"], ["house", "/haʊs/"], ["sound", "/saʊnd/"]] }
   ],
 
+  a2Foundations: {
+    grammar: [
+      { rule: "Hiện tại đơn & To be (am/is/are)", example: "She works at a bank. They are university students." },
+      { rule: "Quá khứ đơn (V-ed / V2)", example: "I visited Da Nang last summer and met my cousin." },
+      { rule: "Hiện tại tiếp diễn (am/is/are + V-ing)", example: "I am preparing for the VSTEP exam this month." },
+      { rule: "Giới từ thời gian & nơi chốn (in / on / at)", example: "at 7:00 AM · on Monday · in December · in Hanoi" },
+      { rule: "Trật tự từ loại cơ bản (S + V + O / Adj + N)", example: "Good habits help learners improve quickly." }
+    ],
+    vocab: [
+      { theme: "Đời sống & Học tập", items: [["schedule", "lịch trình"], ["habit", "thói quen"], ["library", "thư viện"], ["deadline", "hạn chót"], ["subject", "môn học"], ["improve", "cải thiện"]] },
+      { theme: "Công việc & Giao tiếp", items: [["experience", "kinh nghiệm"], ["meeting", "cuộc họp"], ["salary", "tiền lương"], ["customer", "khách hàng"], ["message", "tin nhắn"], ["explain", "giải thích"]] },
+      { theme: "Du lịch & Sức khỏe", items: [["passport", "hộ chiếu"], ["luggage", "hành lý"], ["flight", "chuyến bay"], ["exercise", "tập thể dục"], ["healthy", "lành mạnh"], ["symptom", "triệu chứng"]] }
+    ],
+    tips: [
+      "Học chắc âm cuối (ending sounds: /t/, /d/, /k/, /s/, /z/) — đây là yếu tố tăng điểm nhanh nhất từ A2 lên B1.",
+      "Mỗi ngày áp dụng Shadowing 10–15 phút: nghe 1 câu ngắn qua TTS/YouTube rồi nhại lại đúng ngữ điệu.",
+      "Học từ vựng kèm phiên âm IPA thay vì chỉ nhìn mặt chữ để tránh nghe sai các từ quen.",
+      "Khi đạt nền A2 ổn định (hiểu câu đơn, phát âm rõ), chuyển sang tab B1 để học chiến thuật làm đề 4 kỹ năng."
+    ]
+  },
+
   levels: {
     B1: {
       badge: "Bậc 3 · 4.0–5.5",
       badgeClass: "badge-b1",
-      goal: "Đạt chuẩn đầu ra Đại học không chuyên / đầu vào Cao học. Làm chủ câu đơn–ghép rõ ràng, nghe hiểu thông báo ngắn và viết thư/luận đủ độ dài.",
+      goal: "Đạt chuẩn đầu ra Đại học không chuyên / đầu vào Cao học. Làm chủ câu đơn–ghép rõ ràng, dùng chiến thuật bù trừ điểm số để vững vàng đạt 4.0–5.5/10.",
+      resources: "Tham khảo: Destination B1 (Grammar & Vocabulary) · Luyện thi B1 VSTEP 4 kỹ năng (Anh ngữ Vivian) · Chuyên đề từ vựng & ngữ pháp Prep / ZIM.",
       skills: [
-        { key: "b1-lis", skill: "Listening", text: "Ăn trọn điểm Part 1 (8 câu thông báo ngắn) & 50% Part 2 (hội thoại đời thường). Tập nghe bắt từ khóa số, thời gian, địa điểm." },
-        { key: "b1-rd", skill: "Reading", text: "Làm chắc Passage 1 & Passage 2 (câu hỏi ý chính, thông tin chi tiết, từ vựng ngữ cảnh). Giữ tốc độ ~12 phút/bài dễ." },
-        { key: "b1-wr", skill: "Writing", text: "Thuộc khung 5 phần Task 1 (Informal & Formal, ≥120 từ) và khung 4 đoạn cơ bản Task 2 (≥250 từ), không sai thì cơ bản." },
-        { key: "b1-sp", skill: "Speaking", text: "Part 1 trả lời 2–3 câu rõ ý; Part 2 chọn rõ 1 phương án + 2 lý do; Part 3 nói tối thiểu 1,5–2 phút đủ 3 nhánh mind-map." }
+        { key: "b1-lis", skill: "Listening",
+          text: "Ăn trọn điểm Part 1 (8 thông báo ngắn) & lấy ≥50% Part 2 (hội thoại đời thường).",
+          tips: ["Tận dụng thời gian chết 45s/25s đọc trước câu hỏi và gạch từ khóa (ai, khi nào, ở đâu, bao nhiêu).", "Chú ý các từ chuyển ý như 'however, actually, but' vì đáp án đúng thường đứng ngay sau.", "Tuyệt đối KHÔNG để trống câu nào — dùng loại trừ và chọn đáp án hợp lý nhất."] },
+        { key: "b1-rd", skill: "Reading",
+          text: "Làm chắc Passage 1 & Passage 2 (~12 phút/bài dễ) để gom điểm an toàn.",
+          tips: ["KHÔNG đọc dịch từ đầu đến cuối. Dùng Skimming (câu đầu/cuối mỗi đoạn) + Scanning (dò tên riêng, con số).", "Làm câu hỏi Detail, Vocabulary, Reference trước; để dành câu Main Idea và Inference làm sau.", "Đọc 1 câu trước và 1 câu sau từ được hỏi để đoán nghĩa theo ngữ cảnh."] },
+        { key: "b1-wr", skill: "Writing",
+          text: "Thuộc khung 5 phần Task 1 (≥120 từ) và khung 4 đoạn Task 2 (≥250 từ), viết đúng độ dài.",
+          tips: ["Phân bổ chuẩn 20 phút Task 1 (1/3 điểm) + 40 phút Task 2 (2/3 điểm).", "Task 1: Kiểm tra đúng văn phong Formal (Dear Sir/Madam... Yours faithfully) hay Informal (Hi..., Best wishes).", "Giữ câu ngắn gọn, đúng thì cơ bản để hạn chế lỗi ngữ pháp trừ điểm."] },
+        { key: "b1-sp", skill: "Speaking",
+          text: "Trả lời đủ ý, không im lặng quá lâu; nói rõ từng từ và giữ tốc độ vừa phải.",
+          tips: ["Part 1: Không trả lời cụt 'Yes/No', luôn thêm 1 lý do hoặc ví dụ (2–3 câu/ý).", "Part 2: Chọn phương án bạn CÓ TỪ VỰNG dễ nói nhất (không cần chọn phương án hoàn hảo nhất ngoài đời).", "Part 3: Đọc mượt chủ đề + triển khai đủ 3 nhánh mind-map, nói tối thiểu 1,5–2 phút."] }
       ],
-      grammar: ["6 thì cơ bản (Hiện tại đơn/tiếp diễn/hoàn thành, Quá khứ đơn, Tương lai)", "Câu điều kiện loại 1 & 2", "Mệnh đề quan hệ who / which / that", "Từ nối cơ bản: firstly, moreover, however, because, therefore"]
+      grammar: [
+        { rule: "6 thì cơ bản cốt lõi", example: "Hiện tại đơn/tiếp diễn/hoàn thành, Quá khứ đơn/tiếp diễn, Tương lai đơn (will / be going to)." },
+        { rule: "Câu bị động (Passive Voice)", example: "Online courses are widely used by university students." },
+        { rule: "Câu điều kiện loại 1 & 2", example: "If students practice daily, they will speak more confidently." },
+        { rule: "Mệnh đề quan hệ (who, which, that)", example: "Books that teach practical skills are very popular." },
+        { rule: "Từ nối cơ bản (Linking words)", example: "Firstly, In addition, Moreover, However, Therefore, In conclusion." }
+      ],
+      vocab: [
+        { theme: "Education (Giáo dục)", items: [["curriculum", "chương trình học"], ["tuition fee", "học phí"], ["scholarship", "học bổng"], ["self-study", "tự học"], ["assignment", "bài tập lớn"], ["graduate", "tốt nghiệp"]] },
+        { theme: "Environment (Môi trường)", items: [["pollution", "ô nhiễm"], ["recycle", "tái chế"], ["plastic waste", "rác thải nhựa"], ["climate change", "biến đổi khí hậu"], ["renewable", "tái tạo được"], ["protect", "bảo vệ"]] },
+        { theme: "Technology & Daily Life", items: [["convenient", "tiện lợi"], ["device", "thiết bị"], ["social media", "mạng xã hội"], ["advantage", "lợi ích"], ["disadvantage", "bất lợi"], ["communicate", "giao tiếp"]] }
+      ],
+      generalTips: [
+        "Mục tiêu B1 cần Overall ≥ 4.0 (tổng gốc ≥ 3.75 sẽ được làm tròn lên 4.0).",
+        "Chiến thuật bù trừ: Nếu Listening yếu, tập trung kéo điểm Reading + Writing (đủ độ dài, đúng bố cục) + Speaking (rõ ý).",
+        "Luôn dành 3–5 phút cuối kiểm tra lỗi chính tả, số từ (≥120 / ≥250) và không bỏ sót câu trắc nghiệm."
+      ]
     },
+
     B2: {
       badge: "Bậc 4 · 6.0–8.0",
       badgeClass: "badge-b2",
-      goal: "Đạt chuẩn đầu ra Thạc sĩ / Giáo viên tiếng Anh. Phản xạ tốt cả 4 kỹ năng, biết paraphrase, dùng câu phức tự nhiên và lập luận có ví dụ cụ thể.",
+      goal: "Đạt chuẩn đầu ra Thạc sĩ / Giáo viên tiếng Anh. Sử dụng linh hoạt câu phức, collocations, biết paraphrase và lập luận có ví dụ thuyết phục.",
+      resources: "Tham khảo: Destination B2 · ZIM VSTEP Reading/Writing/Speaking B2 · Vivian 4 kỹ năng & lộ trình Micro-learning Prep.",
       skills: [
-        { key: "b2-lis", skill: "Listening", text: "Nắm chắc 70%+ Part 1 & Part 2, theo kịp cấu trúc bài giảng Part 3 (ý chính, thái độ người nói, chi tiết phủ định)." },
-        { key: "b2-rd", skill: "Reading", text: "Xử lý tốt bẫy Paraphrase ở Passage 2 & 3, câu hỏi Inference (suy luận), Reference (quy chiếu) và Sentence Insertion." },
-        { key: "b2-wr", skill: "Writing", text: "Đa dạng cấu trúc câu (bị động, mệnh đề quan hệ, câu ghép–phức). Nhất quán chính tả Anh–Anh hoặc Anh–Mỹ, dùng collocation tự nhiên." },
-        { key: "b2-sp", skill: "Speaking", text: "Áp dụng nhuần nhuyễn khung 3–4–5 bước ZIM.vn, phản biện tự nhiên 2 phương án bị loại ở Part 2, nói trôi chảy ít ngập ngừng." }
+        { key: "b2-lis", skill: "Listening",
+          text: "Chắc tay ≥70% Part 1 & Part 2, theo kịp mạch bài giảng dài ở Part 3.",
+          tips: ["Cảnh giác bẫy lặp từ y nguyên: đáp án đúng ở Part 2 & 3 thường dùng từ đồng nghĩa (paraphrase).", "Part 3: Tập nghe từ tín hiệu bố cục (Firstly, The main cause is, By contrast, To mitigate this).", "Luyện nghe xen kẽ cả giọng Anh–Anh (en-GB) và Anh–Mỹ (en-US) như đề thi thật."] },
+        { key: "b2-rd", skill: "Reading",
+          text: "Xử lý tốt bẫy Paraphrase ở Passage 2 & 3, câu hỏi Inference, Reference và chèn câu.",
+          tips: ["Phân bổ thời gian thông minh: Passage 1 (10–12'), Passage 2 (12–14'), Passage 3 (15–16'), Passage 4 (15').", "Câu NOT/EXCEPT: Loại từng đáp án có xuất hiện trong bài để tìm đúng phương án sai/thiếu.", "Câu Sentence Insertion: Bám chặt vào từ nối (However, Therefore) và đại từ (This, These, They)."] },
+        { key: "b2-wr", skill: "Writing",
+          text: "Đa dạng cấu trúc câu phức, nhất quán Anh–Anh hoặc Anh–Mỹ, dùng collocation học thuật.",
+          tips: ["Task 2 luôn mở bằng Paraphrase đề bài + Thesis Statement rõ lập trường.", "Mỗi đoạn Thân bài triển khai theo công thức I–E–E (Idea → Explanation → Specific Example).", "Không dùng dạng viết tắt (don't, can't, I'm) trong thư trang trọng (Formal) và bài luận (Task 2)."] },
+        { key: "b2-sp", skill: "Speaking",
+          text: "Áp dụng nhuần nhuyễn khung 3–4–5 bước ZIM.vn, nói trôi chảy và phản biện rõ ràng.",
+          tips: ["Part 2: Bắt buộc nêu rõ lý do chọn 1 phương án VÀ bác bỏ 2 phương án còn lại.", "Part 3: Mở rộng thêm ý cá nhân bên cạnh 3 nhánh gợi ý, dẫn dắt bằng discourse markers (From my perspective, On the other hand).", "Hạn chế lặp từ đệm ('um, uh, like'); dừng ngắn tự nhiên thay vì kéo dài ngập ngừng."] }
       ],
-      grammar: ["Câu bị động học thuật & rút gọn mệnh đề quan hệ", "Cấu trúc nhượng bộ: Although / Despite / Whereas", "Động từ khuyết thiếu suy luận (might, could, should have)", "Collocations chủ đề Giáo dục, AI, Môi trường, Việc làm"]
+      grammar: [
+        { rule: "Rút gọn mệnh đề quan hệ", example: "Students studying abroad often become more independent." },
+        { rule: "Cấu trúc nhượng bộ (Although / Despite / Whereas)", example: "Despite rising costs, many cities invest in public transit." },
+        { rule: "Câu điều kiện hỗn hợp & Động từ khuyết thiếu suy luận", example: "Users might lose focus if notifications are left on all day." },
+        { rule: "Bị động khách quan (It is widely believed that...)", example: "It is widely acknowledged that AI transforms education." },
+        { rule: "Từ nối nâng cấp B2", example: "Furthermore, Consequently, Conversely, In contrast, For instance." }
+      ],
+      vocab: [
+        { theme: "AI & Technology", items: [["personalized learning", "học cá nhân hóa"], ["critical thinking", "tư duy phản biện"], ["academic honesty", "trung thực học thuật"], ["automation", "tự động hóa"], ["cybersecurity", "an ninh mạng"], ["digital literacy", "năng lực số"]] },
+        { theme: "Work & Society", items: [["work-life balance", "cân bằng công việc–cuộc sống"], ["burnout", "kiệt sức"], ["absenteeism", "vắng mặt thường xuyên"], ["hybrid model", "mô hình kết hợp"], ["productivity", "năng suất"], ["urbanization", "đô thị hóa"]] },
+        { theme: "Environment & Tourism", items: [["sustainable tourism", "du lịch bền vững"], ["overtourism", "quá tải du lịch"], ["mitigate", "giảm thiểu"], ["carbon footprint", "dấu chân carbon"], ["renewable energy", "năng lượng tái tạo"], ["heritage", "di sản"]] }
+      ],
+      generalTips: [
+        "Ngưỡng B2 rất sát ở mốc làm tròn: tổng trung bình gốc 5.75 lên 6.0 (đạt B2), nhưng 5.70 vẫn là 5.5 (chỉ đạt B1)!",
+        "Ưu tiên ôn từ vựng theo collocation (đi theo cụm) thay vì học từ đơn lẻ.",
+        "Luôn bấm giờ thi thử đủ 4 kỹ năng liên hoàn để rèn sức bền ~172 phút."
+      ]
     },
+
     C1: {
       badge: "Bậc 5 · 8.5–10.0",
       badgeClass: "badge-c1",
-      goal: "Sử dụng tiếng Anh học thuật linh hoạt, tinh tế. Chính xác cao về ngữ pháp, từ vựng sắc thái và tư duy phản biện sâu.",
+      goal: "Sử dụng tiếng Anh học thuật linh hoạt, tinh tế. Kiểm soát ngữ pháp cao cấp, từ vựng sắc thái chính xác và tư duy phản biện đa chiều.",
+      resources: "Tham khảo: Destination C1 & C2 · Academic Vocabulary in Use · Chuyên đề C1 Writing/Speaking (ZIM / VstepUp).",
       skills: [
-        { key: "c1-lis", skill: "Listening", text: "Làm chủ các bài giảng học thuật Part 3 dài ~3 phút (nghe hiểu ẩn ý, mối liên hệ nguyên nhân–hệ quả, sắc thái giọng điệu)." },
-        { key: "c1-rd", skill: "Reading", text: "Xử lý chắc Passage 4 (C1), thành thạo suy luận sâu, mục đích tu từ (Author's Purpose) và hoàn thiện văn bản phức tạp." },
-        { key: "c1-wr", skill: "Writing", text: "Lập luận sắc bén có phản biện (counter-argument), dùng thành thạo nominalization, inversion nhẹ, từ nối học thuật tinh tế." },
-        { key: "c1-sp", skill: "Speaking", text: "Ngữ điệu tự nhiên, trọng âm câu rõ ràng, mở rộng ý riêng sâu sắc ở Part 3 và phản hồi nhanh câu hỏi follow-up." }
+        { key: "c1-lis", skill: "Listening",
+          text: "Làm chủ các bài giảng học thuật Part 3 (~3 phút): nắm ẩn ý, thái độ và quan hệ nguyên nhân–hệ quả.",
+          tips: ["Chú ý tông giọng (tone), cách nhấn mạnh và cấu trúc lập luận của giảng viên để bắt câu hỏi thái độ.", "Không chỉ nghe từ khóa bề mặt — tổng hợp ý xuyên suốt 2–3 câu liên tiếp.", "Giữ tập trung tối đa ở 35 giây nghỉ để đọc trước toàn bộ 5 câu hỏi tiếp theo."] },
+        { key: "c1-rd", skill: "Reading",
+          text: "Giải quyết sắc bén Passage 4 (C1), câu suy luận sâu và mục đích tu từ của tác giả.",
+          tips: ["Đọc phân biệt rõ giữa 'tác giả khẳng định' (fact) và 'người phản biện cho rằng' (counter-view).", "Loại bỏ ngay các đáp án cực đoan chứa từ tuyệt đối (always, never, completely, all).", "Xây dựng vốn từ học thuật C1 về kinh tế tuần hoàn, tâm lý học, chính sách công và khoa học."] },
+        { key: "c1-wr", skill: "Writing",
+          text: "Lập luận sắc bén có phản biện (counter-argument), dùng danh từ hóa và cấu trúc nhấn mạnh tự nhiên.",
+          tips: ["Áp dụng cấu trúc nhượng bộ–phản biện: 'Admittedly, ... Nevertheless, ...'", "Đa dạng hóa câu bằng nominalization (việc chuyển động từ sang cụm danh từ học thuật).", "Kiểm tra sự chính xác sắc thái từ vựng (collocation & hedging), tránh dùng thành ngữ gượng ép."] },
+        { key: "c1-sp", skill: "Speaking",
+          text: "Ngữ điệu tự nhiên như hội thoại chuyên nghiệp, phát triển tư duy trừu tượng ở câu follow-up Part 3.",
+          tips: ["Dùng hedging mềm mại khi nêu quan điểm: 'To a large extent...', 'It is tempting to assume that...'", "Khai thác sâu nguyên nhân–hệ quả xã hội ở Part 3 thay vì chỉ kể ví dụ cá nhân đơn giản.", "Kiểm soát trọng âm câu (sentence stress) để làm nổi bật ý tương phản và luận điểm chính."] }
       ],
-      grammar: ["Đảo ngữ nhấn mạnh (Not only... but also, Rarely, Only when...)", "Cấu trúc chẻ (Cleft sentences) & Danh từ hóa (Nominalization)", "Hedging học thuật (It is widely acknowledged that..., tends to...)", "Idiomatic expressions & từ vựng C1 theo chuyên đề"]
+      grammar: [
+        { rule: "Đảo ngữ nhấn mạnh (Inversion)", example: "Not only does AI accelerate research, but it also reshapes required skills." },
+        { rule: "Danh từ hóa (Nominalization)", example: "Rapid urban expansion strains infrastructure (thay vì: Cities expand fast so...)." },
+        { rule: "Câu chẻ (Cleft Sentences)", example: "What matters most is intentional workplace redesign." },
+        { rule: "Thể giả định (Subjunctive)", example: "Experts recommend that universities integrate AI literacy into curricula." },
+        { rule: "Hedging học thuật", example: "Early evidence suggests that..., tends to intensify..., remains a central hurdle." }
+      ],
+      vocab: [
+        { theme: "Academic Argument", items: [["nuanced perspective", "góc nhìn tinh tế"], ["indispensable", "không thể thiếu"], ["counterproductive", "phản tác dụng"], ["exacerbate", "làm trầm trọng thêm"], ["undermine", "làm suy yếu"], ["resilience", "khả năng phục hồi"]] },
+        { theme: "Policy & Sustainability", items: [["circular economy", "kinh tế tuần hoàn"], ["intermittency", "tính gián đoạn"], ["induced demand", "nhu cầu phát sinh thêm"], ["digital exclusion", "bị loại trừ số"], ["accountability", "trách nhiệm giải trình"], ["equitable", "công bằng"]] },
+        { theme: "Discourse Markers C1", items: [["admittedly", "phải thừa nhận rằng"], ["nevertheless", "tuy nhiên vẫn"], ["by contrast", "ngược lại"], ["inadvertently", "vô tình"], ["predominantly", "chủ yếu"], ["ultimately", "rốt cuộc/cuối cùng"]] }
+      ],
+      generalTips: [
+        "Ngưỡng C1 bắt đầu từ Overall 8.5 (trung bình gốc ≥ 8.25 sẽ được làm tròn lên 8.5).",
+        "Không cần nhồi từ 'hiếm' khó hiểu — giám khảo C1 chấm cao độ CHÍNH XÁC, TỰ NHIÊN và MẠCH LẠC.",
+        "Tự ghi âm Speaking Part 3 và viết lại 1 bài luận đã chấm mỗi tuần để đẩy nhanh tốc độ lên band."
+      ]
     }
   }
 };
