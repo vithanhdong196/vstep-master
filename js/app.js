@@ -279,8 +279,32 @@
       const prevV = curIdx > 0 ? data.pronunciation[curIdx - 1] : null;
       const nextV = curIdx < data.pronunciation.length - 1 ? data.pronunciation[curIdx + 1] : null;
       const isDone = doneSet.has(current.id);
-      const embedUrl = `https://www.youtube-nocookie.com/embed/${current.id}?rel=0&modestbranding=1&playsinline=1`;
+      const isFileProto = window.location.protocol === "file:";
+      const originParam = (!isFileProto && /^https?:\/\//i.test(window.location.origin))
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : "";
+      const embedUrl = `https://www.youtube.com/embed/${current.id}?rel=0&playsinline=1&enablejsapi=1${originParam}`;
       const watchUrl = `https://www.youtube.com/watch?v=${current.id}&list=PL7YqrWXed1abz3FwdKMZEwclWMZ2cMHio`;
+      const thumbUrl = `https://i.ytimg.com/vi/${current.id}/hqdefault.jpg`;
+
+      const playerHtml = isFileProto
+        ? `<a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="video-frame-wrap" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#0b0e14 url('${thumbUrl}') center/cover no-repeat">
+            <div style="background:rgba(0,0,0,0.68);color:#fff;padding:14px 22px;border-radius:999px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,0.4)">
+              <span style="font-size:20px;color:#ff4d4f">▶</span> Xem video trên YouTube
+            </div>
+          </a>
+          <div class="text-muted mb-2" style="font-size:12px">
+            Lưu ý: Khi mở trực tiếp file <code>index.html</code> (<code>file://</code>), YouTube chặn trình phát nhúng (lỗi 153). Hãy mở qua <strong>http://localhost</strong> (hoặc bản Android APK) để xem trực tiếp trong ứng dụng, hoặc bấm nút trên để mở YouTube.
+          </div>`
+        : `<div class="video-frame-wrap">
+            <iframe
+              src="${embedUrl}"
+              title="${esc(current.title)}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+              loading="lazy"></iframe>
+          </div>`;
 
       bodyHtml = `
         <div class="card mb-3">
@@ -318,15 +342,7 @@
             </button>
           </div>
 
-          <div class="video-frame-wrap">
-            <iframe
-              src="${embedUrl}"
-              title="${esc(current.title)}"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-              referrerpolicy="strict-origin-when-cross-origin"
-              loading="lazy"></iframe>
-          </div>
+          ${playerHtml}
 
           <div class="row-between mb-3">
             <div style="display:flex;gap:8px;flex-wrap:wrap">
