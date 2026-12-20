@@ -3222,10 +3222,14 @@
             </select>
           </label>
           <label class="field">
-            <span>Tốc độ đọc Audio Listening (TTS)</span>
-            <input type="number" step="0.05" min="0.7" max="1.3" id="setTtsRate" value="${s.ttsRate}" />
+            <span>Tốc độ đọc Audio Listening (mặc định phòng thi: 0.90)</span>
+            <input type="number" step="0.05" min="0.7" max="1.25" id="setTtsRate" value="${s.ttsRate}" />
           </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px;cursor:pointer">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button type="button" class="btn btn-outline btn-sm" id="btnTestVoiceUs">🔊 Thử giọng Anh – Mỹ (en-US)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnTestVoiceGb">🔊 Thử giọng Anh – Anh (en-GB)</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:4px;cursor:pointer">
             <input type="checkbox" id="setExamMode" ${s.examMode ? "checked" : ""} />
             Mặc định bật Chế độ Thi thật (khóa tua lại Audio)
           </label>
@@ -3234,15 +3238,15 @@
         <div class="card">
           <h3 class="card-title">🚀 Cập nhật tự động Online qua GitHub (APK & Feed)</h3>
           <p class="text-muted" style="font-size:12.5px;margin:0 0 10px">
-            Phiên bản ứng dụng hiện tại: <strong>v${esc(s.appVersion || "4.0.0")}</strong>. Nhập repo GitHub công khai để tự động đồng bộ <code>feed.json</code> và kiểm tra bản APK mới trên <strong>GitHub Releases</strong>.
+            Phiên bản hiện tại: <strong>v${esc(s.appVersion || "4.2.0")}</strong> · Đã kết nối sẵn repo <strong>${esc(s.githubRepo || "vithanhdong196/vstep-master")}</strong> (không cần nhập tay).
           </p>
           <label class="field">
-            <span>GitHub Repo (dạng <code>username/repo</code>)</span>
-            <input type="text" id="setGithubRepo" placeholder="vd: yourname/vstep-master" value="${esc(s.githubRepo || "")}" />
+            <span>GitHub Repo</span>
+            <input type="text" id="setGithubRepo" placeholder="vithanhdong196/vstep-master" value="${esc(s.githubRepo || "vithanhdong196/vstep-master")}" />
           </label>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-primary-soft btn-sm" id="btnCheckApkNow">🔍 Kiểm tra bản APK mới</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnUseGithubFeed">🔗 Gắn tự động Raw feed.json</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnCheckApkNow">🔍 Kiểm tra & Cập nhật APK</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnUseGithubFeed">🔄 Đồng bộ đề online ngay</button>
           </div>
           <div id="apkUpdateStatus" class="mt-2" style="font-size:13px"></div>
         </div>
@@ -3269,28 +3273,46 @@
       </div>
     `;
 
+    $("#btnTestVoiceUs").onclick = () => {
+      const rate = Number($("#setTtsRate").value) || 0.90;
+      window.VstepTTS.speak("Attention all passengers. Flight V N two one four to Da Nang is now boarding at Gate twelve.", "en-US", rate);
+      toast("Đang phát thử giọng Anh – Mỹ (en-US)...", "info");
+    };
+    $("#btnTestVoiceGb").onclick = () => {
+      const rate = Number($("#setTtsRate").value) || 0.90;
+      window.VstepTTS.speak("Good morning, students. The central library will stay open until eleven P M during the final examination period.", "en-GB", rate);
+      toast("Đang phát thử giọng Anh – Anh (en-GB)...", "info");
+    };
+
     $("#btnCheckApkNow").onclick = async () => {
-      Store.updateSettings({ githubRepo: $("#setGithubRepo").value.trim() });
+      const repoVal = ($("#setGithubRepo").value || "vithanhdong196/vstep-master").trim();
+      Store.updateSettings({ githubRepo: repoVal });
       const statusEl = $("#apkUpdateStatus");
       statusEl.textContent = "Đang kiểm tra GitHub Releases...";
       const info = await checkGithubApkUpdate(false);
       if (!info) {
-        statusEl.textContent = "Chưa kiểm tra được. Kiểm tra lại tên repo (phải là repo public).";
+        statusEl.textContent = "Chưa kiểm tra được. Vui lòng kiểm tra kết nối Internet.";
       } else if (info.hasUpdate) {
-        statusEl.innerHTML = `<div class="explanation-box"><strong>Có bản mới ${esc(info.version)}!</strong> <a href="${esc(info.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;margin-left:6px">⬇ Tải file APK ngay</a></div>`;
+        statusEl.innerHTML = `<div class="explanation-box"><strong>Có bản mới ${esc(info.version)}!</strong> Đang mở tải APK tự động... <a href="${esc(info.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;margin-left:6px">⬇ Bấm nếu chưa tự tải</a></div>`;
+        // Trigger direct APK download so Android prompts install/update immediately
+        try {
+          const a = document.createElement("a");
+          a.href = info.downloadUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } catch (_) {}
       } else {
-        statusEl.innerHTML = `<span class="badge badge-success">✅ Đang ở phiên bản mới nhất (v${esc(s.appVersion || "4.0.0")})</span>`;
+        statusEl.innerHTML = `<span class="badge badge-success">✅ Đang ở phiên bản mới nhất (v${esc(s.appVersion || "4.2.0")})</span>`;
       }
     };
-    $("#btnUseGithubFeed").onclick = () => {
-      const repo = $("#setGithubRepo").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
-      if (!repo || !repo.includes("/")) {
-        toast("Nhập repo GitHub dạng user/repo trước.", "warning");
-        return;
-      }
+    $("#btnUseGithubFeed").onclick = async (e) => {
+      const repo = ($("#setGithubRepo").value || "vithanhdong196/vstep-master").trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
       Store.updateSettings({ githubRepo: repo });
       Store.setFeedUrl(`https://raw.githubusercontent.com/${repo}/main/feed.json`);
-      toast("Đã gắn link đồng bộ đề tự động từ GitHub Raw feed.json!", "success");
+      await handleQuickSync(e.currentTarget);
     };
     $("#btnSaveSettings").onclick = () => {
       Store.updateSettings({
@@ -3472,6 +3494,11 @@
     };
 
     render();
+
+    // Pre-load clearest native Android TTS voices so first playback is instant
+    if (window.VstepTTS && window.VstepTTS.ensureNativeVoices) {
+      window.VstepTTS.ensureNativeVoices();
+    }
 
     // Silently check GitHub Releases for newer APK if repo is configured
     if ((Store.getState().settings.githubRepo || "").includes("/")) {

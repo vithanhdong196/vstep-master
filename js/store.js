@@ -10,7 +10,7 @@ window.VstepStore = (function () {
       bankVersion: window.VSTEP_SEED_BANK.bankVersion,
       appliedPackVersions: [],
       lastSyncAt: null,
-      feedUrl: "",
+      feedUrl: "https://raw.githubusercontent.com/vithanhdong196/vstep-master/main/feed.json",
       syncLogs: [
         {
           id: "log-init",
@@ -48,16 +48,26 @@ window.VstepStore = (function () {
         theme: "light",
         examMode: false, // true = lock audio replay & strict timer
         defaultAccent: "en-US",
-        ttsRate: 0.96,
+        ttsRate: 0.90,
         geminiApiKey: "",
         geminiModel: "gemini-2.5-flash",
-        appVersion: "4.1.0",
-        githubRepo: "" // e.g. "username/vstep-master"
+        appVersion: "4.2.0",
+        githubRepo: "vithanhdong196/vstep-master"
       }
     };
   }
 
   let state = load();
+
+  // Always ensure GitHub repo & Raw feed URL are pre-configured (no manual typing needed!)
+  if (!state.settings.githubRepo) {
+    state.settings.githubRepo = "vithanhdong196/vstep-master";
+  }
+  if (!state.feedUrl) {
+    state.feedUrl = "https://raw.githubusercontent.com/vithanhdong196/vstep-master/main/feed.json";
+  }
+  // Always display the latest packaged binary version
+  state.settings.appVersion = "4.2.0";
 
   // Auto-merge the 400-item pack (v3.0.0 - 100 per skill) if not applied yet
   (function autoApplyLatestPack() {
