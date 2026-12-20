@@ -9,6 +9,9 @@
   const Scoring = window.VstepScoring;
 
   let currentView = "dashboard";
+  let studyTab = "a2"; // a2 | B1 | B2 | C1
+  let pronGroup = "all"; // all | intro | consonants | vowels | diphthongs
+  let activeVideoId = "Qejo8-epylk";
   let bankTab = "sync"; // sync | manage | contribute | generate
   let practiceTab = "full"; // full | single
   let practiceFilter = { skill: "all", level: "all", search: "", limit: 24 };
@@ -229,12 +232,260 @@
     }
     switch (currentView) {
       case "dashboard": renderDashboard(root); break;
+      case "study": renderStudyView(root); break;
       case "practice": renderPracticeHub(root); break;
       case "bank": renderBankView(root); break;
       case "notebook": renderNotebookView(root); break;
       case "calculator": renderCalculatorView(root); break;
       case "settings": renderSettingsView(root); break;
       default: renderDashboard(root);
+    }
+  }
+
+  /* ==========================================================================
+   * 1B. STUDY HUB VIEW (A2 PRONUNCIATION 43 VIDEOS + B1 / B2 / C1 ROADMAPS)
+   * ========================================================================== */
+  function renderStudyView(root) {
+    const data = window.VSTEP_STUDY_DATA;
+    const prog = Store.getState().studyProgress || { doneVideos: [], doneChecklist: [] };
+    const doneSet = new Set(prog.doneVideos || []);
+    const checkSet = new Set(prog.doneChecklist || []);
+
+    if (!data) {
+      root.innerHTML = `<div class="card empty-state">Không tìm thấy dữ liệu lộ trình học.</div>`;
+      return;
+    }
+
+    const totalVid = data.pronunciation.length;
+    const doneVidCount = data.pronunciation.filter(v => doneSet.has(v.id)).length;
+    const pctVid = Math.round((doneVidCount / Math.max(1, totalVid)) * 100);
+
+    const tabsHtml = `
+      <div class="tabs">
+        <button class="tab-btn ${studyTab === "a2" ? "active" : ""}" data-study-tab="a2">🌱 Nền tảng A2 · Phát âm (${doneVidCount}/${totalVid})</button>
+        <button class="tab-btn ${studyTab === "B1" ? "active" : ""}" data-study-tab="B1">📘 Cấp độ B1 (4.0–5.5)</button>
+        <button class="tab-btn ${studyTab === "B2" ? "active" : ""}" data-study-tab="B2">📗 Cấp độ B2 (6.0–8.0)</button>
+        <button class="tab-btn ${studyTab === "C1" ? "active" : ""}" data-study-tab="C1">📕 Cấp độ C1 (8.5–10.0)</button>
+      </div>
+    `;
+
+    let bodyHtml = "";
+
+    if (studyTab === "a2") {
+      const filtered = data.pronunciation.filter(v => pronGroup === "all" || v.group === pronGroup);
+      const current = filtered.find(v => v.id === activeVideoId) || data.pronunciation.find(v => v.id === activeVideoId) || filtered[0];
+      if (current) activeVideoId = current.id;
+      const curIdx = data.pronunciation.findIndex(v => v.id === current.id);
+      const prevV = curIdx > 0 ? data.pronunciation[curIdx - 1] : null;
+      const nextV = curIdx < data.pronunciation.length - 1 ? data.pronunciation[curIdx + 1] : null;
+      const isDone = doneSet.has(current.id);
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${current.id}?rel=0&modestbranding=1&playsinline=1`;
+      const watchUrl = `https://www.youtube.com/watch?v=${current.id}&list=PL7YqrWXed1abz3FwdKMZEwclWMZ2cMHio`;
+
+      bodyHtml = `
+        <div class="card mb-3">
+          <div class="row-between mb-1">
+            <strong>Tiến độ hoàn thành khóa 42 Ngày Phát Âm IPA (Dan Hauer)</strong>
+            <span class="badge badge-success">${doneVidCount}/${totalVid} video (${pctVid}%)</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pctVid}%;background:var(--success)"></div></div>
+        </div>
+
+        <div class="subpart-tabs">
+          <button class="subpart-btn ${pronGroup === "all" ? "active" : ""}" data-pron-group="all">Tất cả (43)</button>
+          <button class="subpart-btn ${pronGroup === "intro" ? "active" : ""}" data-pron-group="intro">Giới thiệu</button>
+          <button class="subpart-btn ${pronGroup === "consonants" ? "active" : ""}" data-pron-group="consonants">Phụ âm (1–24)</button>
+          <button class="subpart-btn ${pronGroup === "vowels" ? "active" : ""}" data-pron-group="vowels">Nguyên âm đơn (25–35)</button>
+          <button class="subpart-btn ${pronGroup === "diphthongs" ? "active" : ""}" data-pron-group="diphthongs">Nguyên âm đôi (36–42)</button>
+        </div>
+
+        <div class="video-tabs" role="tablist" aria-label="Danh sách video phát âm">
+          ${filtered.map(v => `
+            <button type="button" class="video-tab-btn ${v.id === current.id ? "active" : ""} ${doneSet.has(v.id) ? "done" : ""}" data-vid-id="${v.id}" title="${esc(v.title)}">
+              ${doneSet.has(v.id) ? "✓ " : ""}${v.ep === 0 ? "Intro" : `#${v.ep} ${esc(v.symbol)}`}
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <span class="badge badge-primary">${esc(current.type)}</span>
+              <h2 style="margin:6px 0 0;font-size:19px">${esc(current.title)}</h2>
+            </div>
+            <button type="button" class="btn ${isDone ? "btn-success" : "btn-outline"} btn-sm" id="btnToggleDoneVid">
+              ${isDone ? "✅ Đã học xong" : "☐ Đánh dấu đã học"}
+            </button>
+          </div>
+
+          <div class="video-frame-wrap">
+            <iframe
+              src="${embedUrl}"
+              title="${esc(current.title)}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+              loading="lazy"></iframe>
+          </div>
+
+          <div class="row-between mb-3">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${prevV ? `<button class="btn btn-outline btn-sm" data-vid-jump="${prevV.id}">← ${esc(prevV.symbol)}</button>` : ""}
+              ${nextV ? `<button class="btn btn-primary btn-sm" data-vid-jump="${nextV.id}">Bài tiếp: ${esc(nextV.symbol)} →</button>` : ""}
+            </div>
+            <a class="btn btn-ghost btn-sm" href="${watchUrl}" target="_blank" rel="noopener noreferrer">📺 Mở bằng YouTube</a>
+          </div>
+
+          <div class="grid grid-2">
+            <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px">
+              <strong style="font-size:13.5px">👄 Cách đặt khẩu hình & luồng hơi</strong>
+              <p style="margin:6px 0 0;font-size:13.5px;line-height:1.6">${esc(current.mouth)}</p>
+            </div>
+            <div style="background:var(--warning-soft);border:1px solid rgba(240,140,0,0.25);border-radius:var(--radius-sm);padding:13px">
+              <strong style="font-size:13.5px">⚠️ Lỗi người Việt hay mắc</strong>
+              <p style="margin:6px 0 0;font-size:13.5px;line-height:1.6">${esc(current.mistake)}</p>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <strong style="font-size:13.5px">🔊 Từ vựng ví dụ (chạm để nghe phát âm chuẩn qua TTS):</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              ${current.examples.map(([word, ipa]) => `
+                <button type="button" class="example-chip" data-speak-word="${esc(word)}">
+                  <strong>${esc(word)}</strong>
+                  <span class="text-muted">${esc(ipa)}</span>
+                  <span aria-hidden="true">🔊</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      const lv = data.levels[studyTab];
+      const lvDone = lv.skills.filter(s => checkSet.has(s.key)).length;
+      const pct = Math.round((lvDone / Math.max(1, lv.skills.length)) * 100);
+      bodyHtml = `
+        <div class="card mb-3">
+          <div class="row-between mb-2">
+            <div>
+              <span class="badge ${lv.badgeClass}">${esc(lv.badge)}</span>
+              <h2 style="margin:6px 0 4px;font-size:20px">Lộ trình ôn tập VSTEP ${esc(studyTab)}</h2>
+              <p class="text-muted" style="margin:0;font-size:13.5px">${esc(lv.goal)}</p>
+            </div>
+            <button class="btn btn-primary" id="btnPracticeLevel">🚀 Luyện đề ưu tiên ${esc(studyTab)}</button>
+          </div>
+          <div class="row-between mb-1" style="font-size:13px">
+            <span>Tiến độ trọng tâm 4 kỹ năng</span>
+            <strong>${lvDone}/${lv.skills.length} mục (${pct}%)</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="card-title">Trọng tâm 4 kỹ năng (${esc(studyTab)})</h3>
+            <div class="list-stack">
+              ${lv.skills.map(s => `
+                <label class="study-check-item">
+                  <input type="checkbox" data-study-check="${esc(s.key)}" ${checkSet.has(s.key) ? "checked" : ""} />
+                  <div>
+                    <strong>${skillIcon(s.skill.toLowerCase())} ${esc(s.skill)}:</strong>
+                    <div class="text-muted" style="font-size:13px;margin-top:2px">${esc(s.text)}</div>
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Kiến thức ngữ pháp & từ vựng cốt lõi (${esc(studyTab)})</h3>
+            <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.85">
+              ${lv.grammar.map(g => `<li>${esc(g)}</li>`).join("")}
+            </ul>
+            <div class="mt-3" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary-soft btn-sm" id="btnGoSingleLevel">🎯 Luyện bài lẻ trình độ ${esc(studyTab)}</button>
+              <button class="btn btn-outline btn-sm" id="btnGoPronA2">🌱 Quay lại ôn phát âm A2</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    root.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Lộ trình học & Phát âm (A2 → B1 → B2 → C1)</h1>
+          <p class="page-subtitle">Nền tảng phát âm IPA tích hợp trọn bộ <strong>43 video YouTube Dan Hauer</strong> kèm ghi chú khẩu hình chi tiết và lộ trình ôn tập theo từng bậc.</p>
+        </div>
+      </div>
+      ${tabsHtml}
+      ${bodyHtml}
+    `;
+
+    $$("[data-study-tab]").forEach(btn => {
+      btn.onclick = () => { studyTab = btn.dataset.studyTab; renderStudyView(root); };
+    });
+    $$("[data-pron-group]").forEach(btn => {
+      btn.onclick = () => {
+        pronGroup = btn.dataset.pronGroup;
+        const first = data.pronunciation.find(v => pronGroup === "all" || v.group === pronGroup);
+        if (first) activeVideoId = first.id;
+        renderStudyView(root);
+      };
+    });
+    $$("[data-vid-id]").forEach(btn => {
+      btn.onclick = () => { activeVideoId = btn.dataset.vidId; renderStudyView(root); };
+    });
+    $$("[data-vid-jump]").forEach(btn => {
+      btn.onclick = () => {
+        activeVideoId = btn.dataset.vidJump;
+        pronGroup = "all";
+        renderStudyView(root);
+      };
+    });
+    if ($("#btnToggleDoneVid")) {
+      $("#btnToggleDoneVid").onclick = () => {
+        const added = Store.toggleDoneVideo(activeVideoId);
+        toast(added ? "Đã đánh dấu hoàn thành bài phát âm!" : "Đã bỏ đánh dấu hoàn thành.", added ? "success" : "info");
+        renderStudyView(root);
+      };
+    }
+    $$("[data-speak-word]").forEach(btn => {
+      btn.onclick = () => {
+        const w = btn.dataset.speakWord;
+        if (window.VstepTTS) {
+          window.VstepTTS.speak(w, "en-US", 0.85);
+          toast(`Phát âm mẫu: ${w}`, "info");
+        }
+      };
+    });
+    $$("[data-study-check]").forEach(inp => {
+      inp.onchange = () => {
+        Store.toggleStudyCheck(inp.dataset.studyCheck);
+        renderStudyView(root);
+      };
+    });
+    if ($("#btnPracticeLevel")) {
+      $("#btnPracticeLevel").onclick = () => {
+        mockGenConfig.level = studyTab;
+        previewMockSet = buildFullMockSet(mockGenConfig);
+        practiceTab = "full";
+        navigate("practice");
+      };
+    }
+    if ($("#btnGoSingleLevel")) {
+      $("#btnGoSingleLevel").onclick = () => {
+        practiceTab = "single";
+        practiceSubMode = "micro";
+        practiceFilter.level = studyTab;
+        practiceFilter.skill = "all";
+        practiceFilter.limit = 24;
+        navigate("practice");
+      };
+    }
+    if ($("#btnGoPronA2")) {
+      $("#btnGoPronA2").onclick = () => { studyTab = "a2"; renderStudyView(root); };
     }
   }
 

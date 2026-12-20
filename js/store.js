@@ -44,6 +44,7 @@ window.VstepStore = (function () {
         }
       ],
       reports: [],
+      studyProgress: { doneVideos: [], doneChecklist: [] },
       settings: {
         theme: "light",
         examMode: false, // true = lock audio replay & strict timer
@@ -67,7 +68,10 @@ window.VstepStore = (function () {
     state.feedUrl = "https://raw.githubusercontent.com/vithanhdong196/vstep-master/main/feed.json";
   }
   // Always display the latest packaged binary version
-  state.settings.appVersion = "4.2.0";
+  state.settings.appVersion = "4.3.0";
+  if (!state.studyProgress) {
+    state.studyProgress = { doneVideos: [], doneChecklist: [] };
+  }
 
   // Auto-merge the 400-item pack (v3.0.0 - 100 per skill) if not applied yet
   (function autoApplyLatestPack() {
@@ -357,6 +361,24 @@ window.VstepStore = (function () {
     };
   }
 
+  function toggleDoneVideo(videoId) {
+    const arr = state.studyProgress.doneVideos;
+    const i = arr.indexOf(videoId);
+    if (i === -1) arr.push(videoId);
+    else arr.splice(i, 1);
+    save();
+    return i === -1;
+  }
+
+  function toggleStudyCheck(key) {
+    const arr = state.studyProgress.doneChecklist;
+    const i = arr.indexOf(key);
+    if (i === -1) arr.push(key);
+    else arr.splice(i, 1);
+    save();
+    return i === -1;
+  }
+
   return {
     getState,
     save,
@@ -375,6 +397,8 @@ window.VstepStore = (function () {
     deleteNotebookEntry,
     updateSettings,
     setFeedUrl,
+    toggleDoneVideo,
+    toggleStudyCheck,
     exportBankJson,
     getStats
   };
