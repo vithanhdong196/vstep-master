@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VSTEP Master — Luyện thi VSTEP & Ngân hàng đề cập nhật liên tục</title>
+  <meta name="description" content="Ứng dụng luyện thi VSTEP B1-B2-C1 sát giao diện thi máy tính thực tế với ngân hàng đề cập nhật liên tục, TTS Listening, ghi âm Speaking và chấm điểm Writing/Speaking theo rubric." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">V</div>
+        <div class="brand-text">
+          <div class="brand-name">VSTEP Master</div>
+          <div class="brand-sub" id="sidebarBankBadge">Ngân hàng v1.0.0</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-item" data-view="practice">
+          <span class="nav-icon" aria-hidden="true">🎯</span>
+          <span>Thi thử & Luyện tập</span>
+        </button>
+        <button class="nav-item" data-view="bank">
+          <span class="nav-icon" aria-hidden="true">🔄</span>
+          <span>Ngân hàng đề & Cập nhật</span>
+          <span class="nav-badge" id="navReviewCount" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="notebook">
+          <span class="nav-icon" aria-hidden="true">📓</span>
+          <span>Sổ tay lỗi sai</span>
+          <span class="nav-badge subtle" id="navNotebookCount" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="calculator">
+          <span class="nav-icon" aria-hidden="true">🧮</span>
+          <span>Tính điểm & Quy đổi</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          <span>Cài đặt</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-status-card" id="sidebarSyncCard">
+          <div class="sync-row">
+            <span class="dot-live" aria-hidden="true"></span>
+            <strong id="sidebarBankCount">0 đề/bài</strong>
+          </div>
+          <div class="sync-meta" id="sidebarLastSync">Sẵn sàng đồng bộ đề mới</div>
+          <button class="btn btn-sm btn-primary-soft w-full" id="btnQuickSync">
+            Cập nhật ngay
+          </button>
+        </div>
+        <button class="btn btn-ghost w-full theme-toggle" id="btnThemeToggle" aria-label="Đổi giao diện sáng tối">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Chế độ tối</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+      <button class="icon-btn" id="btnMobileMenu" aria-label="Mở menu">☰</button>
+      <div class="mobile-title">VSTEP Master</div>
+      <button class="icon-btn" id="btnMobileTheme" aria-label="Đổi giao diện">🌙</button>
+    </header>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+      <!-- Views are rendered dynamically by js/app.js -->
+      <section class="view active" id="viewContainer" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Reusable Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Accessible Native Dialogs -->
+  <dialog class="modal" id="modalReport">
+    <form method="dialog" class="modal-card" id="formReportQuestion">
+      <div class="modal-header">
+        <h3>Báo lỗi câu hỏi</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">Mục đang báo lỗi: <strong id="reportTargetLabel"></strong></p>
+        <input type="hidden" id="reportItemId" />
+        <label class="field">
+          <span>Loại lỗi</span>
+          <select id="reportReason" required>
+            <option value="Đáp án sai / gây tranh cãi">Đáp án sai / gây tranh cãi</option>
+            <option value="Lỗi chính tả / ngữ pháp đề bài">Lỗi chính tả / ngữ pháp đề bài</option>
+            <option value="Audio / nội dung chưa khớp">Audio / nội dung chưa khớp</option>
+            <option value="Độ khó chưa phù hợp">Độ khó chưa phù hợp</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Ghi chú chi tiết</span>
+          <textarea id="reportNote" rows="3" placeholder="Mô tả ngắn vấn đề bạn gặp phải..."></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal>Hủy</button>
+        <button type="submit" class="btn btn-primary">Gửi báo lỗi về hàng chờ duyệt</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-lg" id="modalItemEditor">
+    <form method="dialog" class="modal-card" id="formItemEditor">
+      <div class="modal-header">
+        <h3 id="editorModalTitle">Thêm câu hỏi / bài thi mới</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="editorModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal>Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu vào ngân hàng đề</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="modalConfirmSubmit">
+    <form method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3>Xác nhận nộp bài</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="confirmSubmitBody">
+        Bạn có chắc chắn muốn kết thúc bài làm và chấm điểm ngay?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal>Làm tiếp</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmSubmitAction">Nộp bài & Chấm điểm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ordered scripts (works both over HTTP and direct file:// double-click) -->
+  <script src="js/data-bank.js"></script>
+  <script src="js/bank-400.js"></script>
+  <script src="js/full-exams-v4.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

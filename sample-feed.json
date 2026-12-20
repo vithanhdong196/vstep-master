@@ -1,0 +1,26 @@
+{
+  "version": "1.3.0",
+  "releasedAt": "2026-12-20T08:00:00Z",
+  "changelog": "Gói đề mẫu minh họa cấu trúc Remote JSON Feed cho VSTEP Master.",
+  "items": [
+    {
+      "id": "wr-t2-003",
+      "version": 1,
+      "status": "published",
+      "skill": "writing",
+      "part": "Task 2",
+      "level": "B2",
+      "topic": "Environment & Cities",
+      "title": "Hạn chế xe máy cá nhân tại trung tâm thành phố lớn",
+      "minWords": 250,
+      "recommendedMin": 40,
+      "prompt": "Traffic congestion and air pollution have become severe problems in many large cities. Some officials propose banning private motorbikes in city centers and expanding public transportation.\n\nDiscuss both views and give your own opinion. Write at least 250 words.",
+      "checklist": [
+        "Thảo luận cả lợi ích và bất cập của việc hạn chế xe cá nhân",
+        "Đưa ra quan điểm cá nhân rõ ràng",
+        "Đủ tối thiểu 250 từ"
+      ],
+      "sample": "Severe traffic congestion and worsening air quality have led many urban planners to consider restricting private motorbikes in central districts. While such a policy may inconvenience commuters in the short term, I believe it is a necessary step if cities first establish reliable public transit networks."
+    }
+  ]
+}

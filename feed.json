@@ -1,0 +1,26 @@
+{
+  "version": "4.0.1",
+  "releasedAt": "2026-12-20T09:40:00Z",
+  "changelog": "Gói cập nhật đề online mẫu qua GitHub Raw feed — thêm đề Writing Task 2 mới về Giáo dục AI.",
+  "items": [
+    {
+      "id": "gh-wr-t2-001",
+      "version": 1,
+      "status": "published",
+      "skill": "writing",
+      "part": "Task 2",
+      "level": "B2",
+      "topic": "AI & Education",
+      "title": "Học sinh có nên được hướng dẫn dùng AI chính thức trong trường học?",
+      "minWords": 250,
+      "recommendedMin": 40,
+      "prompt": "Some schools ban students from using AI tools altogether, while others believe teachers should instruct learners on how to use AI ethically and effectively.\n\nDiscuss both views and give your own opinion. Write at least 250 words.",
+      "checklist": [
+        "Bố cục 4 đoạn chuẩn ZIM.vn",
+        "Nhất quán chính tả Anh – Anh hoặc Anh – Mỹ",
+        "Đủ tối thiểu 250 từ"
+      ],
+      "sample": "As artificial intelligence becomes an everyday tool in modern education, schools face an important debate over whether to prohibit or guide its use. Although bans aim to protect academic integrity, teaching students responsible AI literacy is far more practical in the long run."
+    }
+  ]
+}
