@@ -28,7 +28,7 @@ jobs:
           java-version: '17'
 
       - name: Install Capacitor dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Prepare web assets (www/)
         run: npm run prepare:www
@@ -38,21 +38,23 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          node -e "
-            const fs = require('fs');
-            const p = 'android/app/src/main/AndroidManifest.xml';
-            let xml = fs.readFileSync(p, 'utf8');
-            const perms = ['android.permission.INTERNET', 'android.permission.RECORD_AUDIO', 'android.permission.MODIFY_AUDIO_SETTINGS'];
-            for (const perm of perms) {
-              if (!xml.includes(perm)) {
-                xml = xml.replace('<application', '<uses-permission android:name=\"' + perm + '\" />\n    <application');
-              }
-            }
-            if (!xml.includes('android.intent.action.TTS_SERVICE')) {
-              xml = xml.replace('</manifest>', '    <queries><intent><action android:name=\"android.intent.action.TTS_SERVICE\" /></intent></queries>\n</manifest>');
-            }
-            fs.writeFileSync(p, xml);
-          "
+          python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          with open(p, "r", encoding="utf-8") as f:
+              xml = f.read()
+          perms = [
+              "android.permission.INTERNET",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+          ]
+          for perm in perms:
+              if perm not in xml:
+                  xml = xml.replace("<application", f'<uses-permission android:name="{perm}" />\n    <application', 1)
+          if "android.intent.action.TTS_SERVICE" not in xml:
+              xml = xml.replace("</manifest>", '    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n</manifest>', 1)
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(xml)
+          PY
           npx cap sync android
 
       - name: Build Android APK (Debug)
