@@ -52,7 +52,7 @@ window.VstepStore = (function () {
         ttsRate: 0.90,
         geminiApiKey: "",
         geminiModel: "gemini-2.5-flash",
-        appVersion: "4.2.0",
+        appVersion: "4.6.0",
         githubRepo: "vithanhdong196/vstep-master"
       }
     };
@@ -68,13 +68,13 @@ window.VstepStore = (function () {
     state.feedUrl = "https://raw.githubusercontent.com/vithanhdong196/vstep-master/main/feed.json";
   }
   // Always display the latest packaged binary version
-  state.settings.appVersion = "4.5.0";
+  state.settings.appVersion = "4.6.0";
   if (!state.studyProgress) {
     state.studyProgress = { doneVideos: [], doneChecklist: [] };
   }
 
   // Auto-merge the 400-item pack (v3.0.0) & 49 classic Drive key topics (v4.5.0)
-  (function autoApplyLatestPack() {
+  function autoApplyLatestPack() {
     const packs = window.VSTEP_UPDATE_PACKS || [];
     ["3.0.0", "4.5.0"].forEach(ver => {
       const p = packs.find(x => x.version === ver);
@@ -82,7 +82,8 @@ window.VstepStore = (function () {
         mergePack(p.items, p.version, p.changelog);
       }
     });
-  })();
+  }
+  autoApplyLatestPack();
 
   function load() {
     try {
@@ -111,6 +112,7 @@ window.VstepStore = (function () {
 
   function resetAll() {
     state = defaultState();
+    autoApplyLatestPack();
     save();
   }
 

@@ -65,9 +65,19 @@
     return map[skill] || skill;
   }
 
-  function skillIcon(skill) {
-    const map = { listening: "🎧", reading: "📖", writing: "✍️", speaking: "🎙️" };
-    return map[skill] || "📄";
+  const SVG_SUN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+  const SVG_MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+
+  function skillIcon(skill, size = 16) {
+    const s = Number(size) || 16;
+    const map = {
+      listening: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>`,
+      reading: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+      writing: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>`,
+      speaking: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`
+    };
+    const svg = map[skill] || `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>`;
+    return `<span class="skill-inline-icon" aria-hidden="true">${svg}</span>`;
   }
 
   function levelBadgeClass(level) {
@@ -126,9 +136,10 @@
     const theme = Store.getState().settings.theme || "light";
     document.documentElement.setAttribute("data-theme", theme);
     const isDark = theme === "dark";
-    if ($("#themeIcon")) $("#themeIcon").textContent = isDark ? "☀️" : "🌙";
+    const iconSvg = isDark ? SVG_SUN : SVG_MOON;
+    if ($("#themeIcon")) $("#themeIcon").innerHTML = iconSvg;
     if ($("#themeLabel")) $("#themeLabel").textContent = isDark ? "Chế độ sáng" : "Chế độ tối";
-    if ($("#btnMobileTheme")) $("#btnMobileTheme").textContent = isDark ? "☀️" : "🌙";
+    if ($("#btnMobileTheme")) $("#btnMobileTheme").innerHTML = iconSvg;
   }
 
   function toggleTheme() {
@@ -156,16 +167,27 @@
     }
 
     const nbBadge = $("#navNotebookCount");
+    const bnavDot = $("#bnavNotebookDot");
     if (stats.dueNotebook > 0) {
       nbBadge.textContent = stats.dueNotebook;
       nbBadge.hidden = false;
+      if (bnavDot) bnavDot.hidden = false;
     } else {
       nbBadge.hidden = true;
+      if (bnavDot) bnavDot.hidden = true;
     }
 
     $$(".nav-item").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.view === currentView);
     });
+
+    const primaryBottomViews = new Set(["dashboard", "study", "practice", "notebook"]);
+    $$(".bnav-item[data-view]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.view === currentView);
+    });
+    if ($("#btnBottomMore")) {
+      $("#btnBottomMore").classList.toggle("active", !primaryBottomViews.has(currentView));
+    }
   }
 
   function navigate(view) {
@@ -198,7 +220,7 @@
   }
 
   async function handleQuickSync(btnEl) {
-    const orig = btnEl ? btnEl.textContent : "";
+    const orig = btnEl ? btnEl.innerHTML : "";
     if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Đang đồng bộ..."; }
     try {
       const res = await Store.syncNow();
@@ -212,7 +234,7 @@
       updateSidebarMeta();
       render();
     } finally {
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+      if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = orig; }
     }
   }
 
@@ -221,6 +243,7 @@
    * ========================================================================== */
   function render() {
     updateSidebarMeta();
+    document.body.classList.toggle("exam-active", Boolean(session || mockSession));
     const root = $("#viewContainer");
     if (mockSession) {
       renderMockExamView(root);
@@ -607,10 +630,10 @@
       const pct = val !== null ? (val / 10) * 100 : 0;
       return `<div class="bar-row">
         <div class="bar-label">
-          <span>${skillIcon(sk)} ${skillLabel(sk)}</span>
-          <span>${val !== null ? `${val}/10` : "Chưa thi"}</span>
+          <span>${skillIcon(sk, 15)} ${skillLabel(sk)}</span>
+          <span class="mono">${val !== null ? `${val}/10` : "Chưa thi"}</span>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="bar-track"><div class="bar-fill skill-${sk}" style="width:${pct}%"></div></div>
       </div>`;
     };
 
@@ -621,10 +644,14 @@
           <p>Phòng thi mô phỏng VSTEP.3-5 (B1–B2–C1) sát thực tế, tích hợp <strong>ngân hàng đề cập nhật liên tục</strong>, đọc Listening bằng TTS đa giọng, ghi âm Speaking trực tiếp và chấm điểm Writing/Speaking theo rubric Bộ GD&ĐT.</p>
         </div>
         <div class="hero-actions">
-          <button class="btn btn-white btn-lg" id="heroStartFullMock">🏆 Thi thử 4 kỹ năng</button>
+          <button class="btn btn-white btn-lg" id="heroStartFullMock">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span>Thi thử 4 kỹ năng</span>
+          </button>
           <button class="btn btn-white-outline btn-lg" id="heroStartPractice">Luyện từng kỹ năng</button>
           <button class="btn btn-white-outline btn-lg" id="heroSyncNow">
-            ${stats.hasDemoUpdate ? "⚡ Cập nhật đề mới" : "🔄 Kiểm tra đề mới"}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>${stats.hasDemoUpdate ? "Cập nhật đề mới" : "Kiểm tra đề mới"}</span>
           </button>
         </div>
       </div>
@@ -633,7 +660,7 @@
         <div class="card kpi-card">
           <div class="kpi-label">Ngân hàng đề đầy đủ</div>
           <div class="kpi-value">${(window.VSTEP_FULL_EXAMS && window.VSTEP_FULL_EXAMS.exams) ? window.VSTEP_FULL_EXAMS.exams.length : stats.totalPublished}</div>
-          <div class="kpi-sub">Phiên bản v${esc((window.VSTEP_FULL_EXAMS && window.VSTEP_FULL_EXAMS.version) || st.bankVersion)} (20/12/2026)</div>
+          <div class="kpi-sub">Phiên bản v${esc((window.VSTEP_FULL_EXAMS && window.VSTEP_FULL_EXAMS.version) || st.bankVersion)} · Chuẩn VSTEP.3-5</div>
         </div>
         <div class="card kpi-card">
           <div class="kpi-label">Lượt làm bài đã hoàn thành</div>
@@ -664,9 +691,9 @@
             ? window.VSTEP_FULL_EXAMS.exams.filter(e => e.skill === sk).length
             : stats.bySkill[sk];
           return `
-            <div class="card skill-card">
+            <div class="card skill-card" data-skill="${sk}">
               <div class="skill-head">
-                <div class="skill-icon">${skillIcon(sk)}</div>
+                <div class="skill-icon">${skillIcon(sk, 22)}</div>
                 <span class="badge badge-primary">${fullBySk} đề chuẩn</span>
               </div>
               <div>
@@ -3442,9 +3469,36 @@
   let calcState = { listening: 6.0, reading: 6.5, writing: 5.5, speaking: 5.0 };
 
   function renderCalculatorView(root) {
-    const res = Scoring.computeOverall(calcState);
-    const gapToB2 = Math.max(0, 5.75 - res.raw);
-    const gapToC1 = Math.max(0, 8.25 - res.raw);
+    const renderScoreSummary = () => {
+      const res = Scoring.computeOverall(calcState);
+      const gapToB2 = Math.max(0, 5.75 - res.raw);
+      const gapToC1 = Math.max(0, 8.25 - res.raw);
+      return `
+        <div class="score-hero">
+          <div class="score-circle">
+            <strong>${res.rounded.toFixed(1)}</strong>
+            <span>${esc(res.band.level)}</span>
+          </div>
+          <div>
+            <div class="badge ${res.band.badgeClass}" style="font-size:13px;padding:4px 12px">${esc(res.band.level)} · ${esc(res.band.bac)}</div>
+            <p class="mt-1" style="margin-bottom:6px">Trung bình gốc: <strong class="mono">${res.raw.toFixed(2)}</strong> → Làm tròn: <strong class="mono">${res.rounded.toFixed(1)}</strong></p>
+            <p class="text-muted" style="font-size:13px;margin:0">${esc(res.band.desc)}</p>
+          </div>
+        </div>
+
+        <div class="explanation-box mt-3">
+          <strong>Quy tắc làm tròn chuẩn VSTEP:</strong><br/>
+          • Phần thập phân <code>.00 – .24</code> → làm tròn về <code>.0</code><br/>
+          • Phần thập phân <code>.25 – .74</code> → làm tròn về <code>.5</code><br/>
+          • Phần thập phân <code>.75 – .99</code> → làm tròn lên số nguyên tiếp theo
+        </div>
+
+        <div class="mt-2" style="font-size:13.5px">
+          ${res.rounded < 6.0 ? `<div>• Cần tăng trung bình thêm <strong class="mono">+${gapToB2.toFixed(2)}</strong> điểm (mốc gốc 5.75) để lên <strong>B2 (6.0)</strong>.</div>` : ""}
+          ${res.rounded < 8.5 ? `<div>• Cần tăng trung bình thêm <strong class="mono">+${gapToC1.toFixed(2)}</strong> điểm (mốc gốc 8.25) để lên <strong>C1 (8.5)</strong>.</div>` : `<div class="text-success"><strong>Chúc mừng! Mức điểm này đã đạt bậc cao nhất C1 (Bậc 5).</strong></div>`}
+        </div>
+      `;
+    };
 
     root.innerHTML = `
       <div class="page-header">
@@ -3460,46 +3514,29 @@
           ${["listening", "reading", "writing", "speaking"].map(sk => `
             <div class="field">
               <div class="row-between">
-                <span>${skillIcon(sk)} ${skillLabel(sk)}</span>
-                <strong id="calcVal-${sk}">${calcState[sk].toFixed(1)}</strong>
+                <span>${skillIcon(sk, 15)} ${skillLabel(sk)}</span>
+                <strong class="mono" id="calcVal-${sk}">${calcState[sk].toFixed(1)}</strong>
               </div>
-              <input type="range" min="0" max="10" step="0.5" value="${calcState[sk]}" data-calc-sk="${sk}" />
+              <input type="range" min="0" max="10" step="0.5" value="${calcState[sk]}" data-calc-sk="${sk}" aria-label="Điểm ${skillLabel(sk)}" />
             </div>
           `).join("")}
         </div>
 
-        <div class="card">
-          <div class="score-hero">
-            <div class="score-circle">
-              <strong>${res.rounded.toFixed(1)}</strong>
-              <span>${esc(res.band.level)}</span>
-            </div>
-            <div>
-              <div class="badge ${res.band.badgeClass}" style="font-size:13px;padding:4px 12px">${esc(res.band.level)} · ${esc(res.band.bac)}</div>
-              <p class="mt-1" style="margin-bottom:6px">Trung bình gốc: <strong>${res.raw.toFixed(2)}</strong> → Làm tròn: <strong>${res.rounded.toFixed(1)}</strong></p>
-              <p class="text-muted" style="font-size:13px;margin:0">${esc(res.band.desc)}</p>
-            </div>
-          </div>
-
-          <div class="explanation-box mt-3">
-            <strong>Quy tắc làm tròn chuẩn VSTEP:</strong><br/>
-            • Phần thập phân <code>.00 – .24</code> → làm tròn về <code>.0</code><br/>
-            • Phần thập phân <code>.25 – .74</code> → làm tròn về <code>.5</code><br/>
-            • Phần thập phân <code>.75 – .99</code> → làm tròn lên số nguyên tiếp theo
-          </div>
-
-          <div class="mt-2" style="font-size:13.5px">
-            ${res.rounded < 6.0 ? `<div>• Cần tăng trung bình thêm <strong>+${gapToB2.toFixed(2)}</strong> điểm (mốc gốc 5.75) để lên <strong>B2 (6.0)</strong>.</div>` : ""}
-            ${res.rounded < 8.5 ? `<div>• Cần tăng trung bình thêm <strong>+${gapToC1.toFixed(2)}</strong> điểm (mốc gốc 8.25) để lên <strong>C1 (8.5)</strong>.</div>` : `<div class="text-success"><strong>Chúc mừng! Mức điểm này đã đạt bậc cao nhất C1 (Bậc 5).</strong></div>`}
-          </div>
+        <div class="card" id="calcSummaryPanel">
+          ${renderScoreSummary()}
         </div>
       </div>
     `;
 
-    $$("[data-calc-sk]").forEach(inp => {
+    $$("[data-calc-sk]", root).forEach(inp => {
       inp.oninput = (e) => {
-        calcState[e.target.dataset.calcSk] = Number(e.target.value);
-        renderCalculatorView(root);
+        const sk = e.target.dataset.calcSk;
+        const val = Number(e.target.value);
+        calcState[sk] = val;
+        const valEl = $(`#calcVal-${sk}`, root);
+        if (valEl) valEl.textContent = val.toFixed(1);
+        const panel = $("#calcSummaryPanel", root);
+        if (panel) panel.innerHTML = renderScoreSummary();
       };
     });
   }
@@ -3649,7 +3686,7 @@
           a.remove();
         } catch (_) {}
       } else {
-        statusEl.innerHTML = `<span class="badge badge-success">✅ Đang ở phiên bản mới nhất (v${esc(s.appVersion || "4.2.0")})</span>`;
+        statusEl.innerHTML = `<span class="badge badge-success">✅ Đang ở phiên bản mới nhất (v${esc(s.appVersion || "4.6.0")})</span>`;
       }
     };
     $("#btnUseGithubFeed").onclick = async (e) => {
@@ -3661,7 +3698,7 @@
     $("#btnSaveSettings").onclick = () => {
       Store.updateSettings({
         theme: $("#setTheme").value,
-        ttsRate: Number($("#setTtsRate").value) || 0.96,
+        ttsRate: Number($("#setTtsRate").value) || 0.90,
         examMode: $("#setExamMode").checked,
         githubRepo: $("#setGithubRepo").value.trim(),
         geminiApiKey: $("#setGeminiKey").value.trim(),
@@ -3767,6 +3804,12 @@
     $$(".nav-item").forEach(btn => {
       btn.onclick = () => navigate(btn.dataset.view);
     });
+    $$(".bnav-item[data-view]").forEach(btn => {
+      btn.onclick = () => navigate(btn.dataset.view);
+    });
+    if ($("#btnBottomMore")) {
+      $("#btnBottomMore").onclick = openMobileSidebar;
+    }
     $("#btnQuickSync").onclick = (e) => handleQuickSync(e.currentTarget);
     $("#btnThemeToggle").onclick = toggleTheme;
     $("#btnMobileTheme").onclick = toggleTheme;
@@ -3776,6 +3819,23 @@
     $$("[data-close-modal]").forEach(btn => {
       btn.onclick = () => btn.closest("dialog")?.close();
     });
+
+    // Fallback light-dismiss for browsers without native <dialog closedby="any">
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      $$("dialog.modal").forEach(dialog => {
+        dialog.addEventListener("click", (event) => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const inside = (
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width
+          );
+          if (!inside) dialog.close();
+        });
+      });
+    }
 
     $("#btnConfirmSubmitAction").onclick = () => {
       $("#modalConfirmSubmit").close();

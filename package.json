@@ -1,6 +1,6 @@
 {
   "name": "vstep-master",
-  "version": "4.5.0",
+  "version": "4.6.0",
   "private": true,
   "description": "VSTEP Master — Ứng dụng luyện thi VSTEP.3-5 (400 đề chuẩn, TTS gốc Android & cập nhật online qua GitHub)",
   "scripts": {
